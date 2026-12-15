@@ -1,7 +1,5 @@
 #!/usr/bin/env python
-# coding: utf-8
-
-# In[ ]:
+# Generated from cluster2_scrape.ipynb by nb2py.py; edit the notebook.
 
 
 import pandas as pd
@@ -20,8 +18,14 @@ from kneed import KneeLocator
 from sklearn.metrics.pairwise import euclidean_distances
 from scipy.cluster.hierarchy import fcluster
 from scipy.spatial.distance import pdist, squareform
-headers = {'Host': 'stats.nba.com', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:72.0) Gecko/20100101 Firefox/72.0', 'Accept': 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.5', 'Accept-Encoding': 'gzip, deflate, br', 'x-nba-stats-origin': 'stats', 'x-nba-stats-token': 'true', 'Connection': 'keep-alive', 'Referer': 'https://stats.nba.com/', 'Pragma': 'no-cache', 'Cache-Control': 'no-cache'}
-year = 2026
+import os
+import sys
+sys.path.insert(0, os.path.expanduser('~/basketball'))
+from nba_headers import NBA_HEADERS as headers, NBA_TIMEOUT  # shared, kept current
+# End year of the season: first argument, else season.sh's NBA_SEASON_YEAR, else by date (rolls over Oct 1).
+_now = time.localtime()
+year = int(next((a for a in sys.argv[1:] if a.isdigit()), '') or os.environ.get('NBA_SEASON_YEAR')
+           or (_now.tm_year + 1 if _now.tm_mon >= 10 else _now.tm_year))
 df_list = []
 #,'2014-15','2015-16','2016-17','2017-18','2018-19','2019-20','2020-21','2021-22','2022-23'
 seasons=[str(i-1)+'-'+str(i)[-2:] for i in range(year,year+1)]
@@ -36,7 +40,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashplayerstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -50,7 +54,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashplayerbiostats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PerMode=PerGame&Period=0&PlayerExperience=&PlayerPosition=&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -64,7 +68,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguehustlestatsplayer?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=Totals&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -77,7 +81,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashptstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PerMode=Totals&PlayerExperience=&PlayerOrTeam=Player&PlayerPosition=&PtMeasureType=Passing&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -90,7 +94,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashptstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PerMode=Totals&PlayerExperience=&PlayerOrTeam=Player&PlayerPosition=&PtMeasureType=SpeedDistance&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -103,7 +107,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashptstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PerMode=Totals&PlayerExperience=&PlayerOrTeam=Player&PlayerPosition=&PtMeasureType=Possessions&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
     data = json['resultSets'][0]['rowSet']
     columns = json['resultSets'][0]['headers']
@@ -115,7 +119,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashptstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PerMode=Totals&PlayerExperience=&PlayerOrTeam=Player&PlayerPosition=&PtMeasureType=Efficiency&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -128,7 +132,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashptdefend?College=&Conference=&Country=&DateFrom=&DateTo=&DefenseCategory=Overall&Division=&DraftPick=&DraftYear=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -141,7 +145,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashplayerstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Advanced&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=PerGame&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -154,7 +158,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashplayerstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Misc&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -167,7 +171,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashplayerstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Defense&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -180,7 +184,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashptstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PerMode=Totals&PlayerExperience=&PlayerOrTeam=Player&PlayerPosition=&PtMeasureType=Rebounding&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -191,9 +195,9 @@ for ssn in seasons:
     #############################
     # shooting zones
 
-    url = 'https://stats.nba.com/stats/leaguedashplayershotlocations?College=&Conference=&Country=&DateFrom=&DateTo=&DistanceRange=By%20Zone&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&ISTRound=&LastNGames=0&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=PerGame&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=2023-24&SeasonSegment=&SeasonType=Regular%20Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight='
+    url = 'https://stats.nba.com/stats/leaguedashplayershotlocations?College=&Conference=&Country=&DateFrom=&DateTo=&DistanceRange=By%20Zone&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&ISTRound=&LastNGames=0&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=PerGame&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular%20Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets']['rowSet']
@@ -219,7 +223,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashplayerstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Scoring&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=PerGame&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -232,7 +236,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashplayerstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Usage&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=PerGame&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -249,7 +253,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashptstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PerMode=Totals&PlayerExperience=&PlayerOrTeam=Player&PlayerPosition=&PtMeasureType=Drives&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -282,7 +286,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashplayerstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=C&PlusMinus=N&Rank=N&Season=' +str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -294,7 +298,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashplayerstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=G&PlusMinus=N&Rank=N&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -306,7 +310,7 @@ for ssn in seasons:
 
     url = 'https://stats.nba.com/stats/leaguedashplayerstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=F&PlusMinus=N&Rank=N&Season=' + str(ssn) + '&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=0&VsConference=&VsDivision=&Weight='
 
-    json = requests.get(url, headers=headers).json()
+    json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
     time.sleep(1)
 
     data = json['resultSets'][0]['rowSet']
@@ -429,27 +433,27 @@ for ssn in seasons:
         'Isolation', 'PRBallHandler', 'PRRollMan', 'Spotup', 'Postup', 
         'Transition', 'Handoff', 'Cut', 'OffScreen', 'Misc'
     ]
-
+    
     for playtype in playtypes:
         url = 'https://stats.nba.com/stats/synergyplaytypes?LeagueID=00&PerMode=Totals&PlayType=' + playtype + '&PlayerOrTeam=P&SeasonType=Regular+Season&SeasonYear=' + str(ssn) + '&TypeGrouping=offensive'
-
-        json = requests.get(url, headers=headers).json()
+    
+        json = requests.get(url, headers=headers, timeout=NBA_TIMEOUT).json()
         time.sleep(1)
-
+    
         data = json['resultSets'][0]['rowSet']
         columns = json['resultSets'][0]['headers']
-
+    
         df_playtypes = pd.DataFrame.from_records(data, columns=columns)
-
+        
         # Dynamically rename columns
         df_playtypes.rename(columns={
             'POSS_PCT': f'{playtype}_POSS_PCT',
             'EFG_PCT': f'{playtype}_EFG_PCT',
             'PTS': f'{playtype}_PTS'
         }, inplace=True)
-
+    
         g = df_playtypes.groupby(['PLAYER_NAME'])
-
+    
         processed_df = pd.merge(
             g.apply(lambda x: pd.Series(
                 np.average(x[[f'{playtype}_POSS_PCT',f'{playtype}_EFG_PCT']],
@@ -459,11 +463,11 @@ for ssn in seasons:
             pd.DataFrame(g.sum()[f'{playtype}_PTS']).reset_index(drop=False),
             on='PLAYER_NAME'
         )
-
+    
         # Merge processed play type data into main dataframe
         df = pd.merge(df, processed_df, on='PLAYER_NAME', how='left')
-
-
+        
+    
     # Add feature engineering for new play types
     playtype_pts=[]
     for playtype in playtypes:
@@ -474,7 +478,7 @@ for ssn in seasons:
     nlist= ['FGM','FGA','FG2M','FG2A','FG3M','FG3A','FTM','FTA','OREB','DREB','REB','AST','TOV','STL','BLK','BLKA','PF','PFD','PTS','CONTESTED_SHOTS','CONTESTED_SHOTS_2PT','CONTESTED_SHOTS_3PT','DEFLECTIONS','CHARGES_DRAWN','SCREEN_ASSISTS','SCREEN_AST_PTS','OFF_LOOSE_BALLS_RECOVERED','DEF_LOOSE_BALLS_RECOVERED','LOOSE_BALLS_RECOVERED','OFF_BOXOUTS','DEF_BOXOUTS','BOX_OUT_PLAYER_TEAM_REBS','BOX_OUT_PLAYER_REBS','BOX_OUTS','PASSES_MADE','PASSES_RECEIVED','FT_AST','SECONDARY_AST','POTENTIAL_AST','AST_PTS_CREATED','DIST_MILES','DIST_MILES_OFF','DIST_MILES_DEF','TOUCHES','FRONT_CT_TOUCHES','ELBOW_TOUCHES','POST_TOUCHES','DRIVE_PTS','CATCH_SHOOT_PTS','PULL_UP_PTS','PAINT_TOUCH_PTS','POST_TOUCH_PTS','ELBOW_TOUCH_PTS','D_FGM','D_FGA','PTS_OFF_TOV','PTS_2ND_CHANCE','PTS_FB','PTS_PAINT','REB_CHANCES','RA_FGM','RA_FGA','PAINT_FGM','PAINT_FGA','MIDRANGE_FGM','MIDRANGE_FGA','LC3_FGM','LC3_FGA','RC3_FGM','RC3_FGA','C3_FGM','C3_FGA','AB3_FGM','AB3_FGA','DRIVES','DRIVE_PTS']
     nlist= nlist+playtype_pts
     for n in nlist:
-
+    
     #for n in ['FGM','FGA','FG2M','FG2A','FG3M','FG3A','FTM','FTA','OREB','DREB','REB','AST','TOV','STL','BLK','BLKA','PF','PFD','PTS','CONTESTED_SHOTS','CONTESTED_SHOTS_2PT','CONTESTED_SHOTS_3PT','DEFLECTIONS','CHARGES_DRAWN','SCREEN_ASSISTS','SCREEN_AST_PTS','OFF_LOOSE_BALLS_RECOVERED','DEF_LOOSE_BALLS_RECOVERED','LOOSE_BALLS_RECOVERED','OFF_BOXOUTS','DEF_BOXOUTS','BOX_OUT_PLAYER_TEAM_REBS','BOX_OUT_PLAYER_REBS','BOX_OUTS','PASSES_MADE','PASSES_RECEIVED','FT_AST','SECONDARY_AST','POTENTIAL_AST','AST_PTS_CREATED','DIST_MILES','DIST_MILES_OFF','DIST_MILES_DEF','TOUCHES','FRONT_CT_TOUCHES','ELBOW_TOUCHES','POST_TOUCHES','DRIVE_PTS','CATCH_SHOOT_PTS','PULL_UP_PTS','PAINT_TOUCH_PTS','POST_TOUCH_PTS','ELBOW_TOUCH_PTS','D_FGM','D_FGA','PTS_OFF_TOV','PTS_2ND_CHANCE','PTS_FB','PTS_PAINT','REB_CHANCES','ISO_PTS','PRBH_PTS','PRRM_PTS','SU_PTS','DRIVES','DRIVE_PTS']:
 
         df[n] = 36*(df[n]/df.MIN)
@@ -495,17 +499,17 @@ for ssn in seasons:
     df['TS%'] = df['PTS'] / (2 * (df['FGA'] + 0.44 * df['FTA']))
     df['eFG%'] = (df['FGM'] + 0.5 * df['FG3M']) / df['FGA']
     df['PASS_EFF'] = df['AST'] / df['PASSES_MADE']
-
+    
     df['SEASON'] = ssn
     df['year']=int(ssn.split('-')[0])+1
-
+    
     df = df.drop_duplicates(subset=['PLAYER_NAME','AGE'])
 
     df.fillna(0, inplace=True)
 
     df_list.append(df)
     print(f"Year {ssn} is finished.")
-
+    
 df = pd.concat(df_list).reset_index(drop=True)
 for year in range (df['year'].min(),df['year'].max()+1):
     yeardf = df[df.year==year]
@@ -513,48 +517,46 @@ for year in range (df['year'].min(),df['year'].max()+1):
     print('Year Saved')
 
 
-# In[ ]:
-
 
 def save_cluster_data(year):
     df = pd.read_csv(f'cluster_{year}.csv')
-
+ 
     season = str(year-1)+'-'+str(year)[-2:]
     print(season)
     testdf = df[(df.MPG > 10) & (df.GP > 10) & (df.SEASON == season)].reset_index(drop=True)
-
+ 
     # ── STEP 1: Standardize ──────────────────────────────────────────────────
     features = [x for x in df.columns if x not in ('PLAYER_NAME', 'POSITION', 'SEASON')]
     x = testdf.loc[:, features].apply(pd.to_numeric, errors='coerce').values
     x = np.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0)
     x = StandardScaler().fit_transform(x)
-
+ 
     # ── STEP 2: 2D PCA ───────────────────────────────────────────────────────
     pca = PCA(n_components=2)
     principalComponents = pca.fit_transform(x)
-
+ 
     testdf['PCA_1'] = principalComponents[:, 0]
     testdf['PCA_2'] = principalComponents[:, 1]
-
+ 
     # ── STEP 3: KMeans clustering ────────────────────────────────────────────
     inertia, silhouette_scores = [], []
     k_range = range(2, 15)
-
+ 
     for k in k_range:
         kmeans = KMeans(n_clusters=k, random_state=42)
         kmeans.fit(principalComponents)
         inertia.append(kmeans.inertia_)
         silhouette_scores.append(silhouette_score(principalComponents, kmeans.labels_))
-
+ 
     knee_locator = KneeLocator(k_range, inertia, curve="convex", direction="decreasing")
     print(f"Optimal clusters (Elbow): {knee_locator.knee}")
     print(f"Optimal clusters (Silhouette): {k_range[np.argmax(silhouette_scores)]}")
-
+ 
     user_clusters = 8
     kmeans_final = KMeans(n_clusters=user_clusters, random_state=42)
     kmeans_final.fit(principalComponents)
     testdf['Cluster'] = kmeans_final.labels_
-
+ 
     # ── STEP 4: Similar + Opposite players in 2D PCA space ──────────────────
     # Both computed from the same sorted distance array — no extra work.
     player_cluster_mapping = pd.DataFrame({
@@ -562,30 +564,30 @@ def save_cluster_data(year):
         'PLAYER_ID':   testdf['PLAYER_ID'].values,
         'CLUSTER':     testdf['Cluster'].values,
     })
-
+ 
     similar_players_df = pd.DataFrame()
-
+ 
     for idx, player in enumerate(testdf['PLAYER_NAME']):
         player_row     = player_cluster_mapping[player_cluster_mapping['PLAYER_NAME'] == player]
         base_player_id = player_row['PLAYER_ID'].iloc[0]
-
+ 
         # Full league distances in 2D space
         all_distances = euclidean_distances(
             principalComponents, [principalComponents[idx]]
         ).flatten()
-
+ 
         sorted_indices = np.argsort(all_distances)
-
+ 
         # 5 closest (exclude self at index 0)
         closest_indices  = [i for i in sorted_indices if i != idx][:5]
         closest_players  = player_cluster_mapping.iloc[closest_indices]
         closest_distances = all_distances[closest_indices]
-
+ 
         # 5 farthest (tail of sorted array, reversed so farthest is first)
         farthest_indices   = [i for i in sorted_indices if i != idx][-5:][::-1]
         farthest_players   = player_cluster_mapping.iloc[farthest_indices]
         farthest_distances = all_distances[farthest_indices]
-
+ 
         new_row = pd.DataFrame([{
             'PLAYER_NAME': player,
             'PLAYER_ID':   base_player_id,
@@ -622,18 +624,17 @@ def save_cluster_data(year):
             'OPPOSITE_5_ID':       farthest_players['PLAYER_ID'].iloc[4]   if len(farthest_players) > 4 else '',
             'OPPOSITE_5_DISTANCE': farthest_distances[4]                   if len(farthest_distances) > 4 else '',
         }])
-
+ 
         similar_players_df = pd.concat([similar_players_df, new_row], ignore_index=True)
-
+ 
     similar_players_df.to_csv(f'{year}_similar_players.csv', index=False)
     print(f"Similar + opposite players CSV saved for {year}.")
-
+ 
     # ── STEP 5: Save main analysis file ─────────────────────────────────────
     testdf.to_csv(f'nba_analysis_{year}.csv', index=False)
     print(f"Analysis CSV saved for {year}.")
-
+ 
 
 # Process the specified year range
 for year in range(year, year+1):
     save_cluster_data(year)
-
